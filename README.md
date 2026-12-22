@@ -62,4 +62,4 @@ Kovan, hedef, toprak ve rüzgâr sesleri kodla üretilir.
 
 ## Kim yaptı
 
-Fikir ve geri bildirim: [Cihan Pehlivan](https://github.com/Cihanpehlivan). Kod: Claude Opus 5.6. Silah üreticileriyle bir bağlantısı yoktur.
+Fikir ve geri bildirim: [Cihan Pehlivan](https://github.com/Pehlivanai). Kod: Claude Opus 5.6. Silah üreticileriyle bir bağlantısı yoktur.
