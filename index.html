@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<title>Atış poligonu</title>
+<meta name="description" content="Tezgâhtan bir silah al, nişan al, ateş et, şarjörü değiştir. Tarayıcıda çalışan 3D atış poligonu: yedi silah, gerçek silah kayıtları.">
+<link rel="canonical" href="https://atis-poligonu.vercel.app/">
+<link rel="icon" href="ikon.svg" type="image/svg+xml">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="tr_TR">
+<meta property="og:url" content="https://atis-poligonu.vercel.app/">
+<meta property="og:title" content="Atış poligonu">
+<meta property="og:description" content="Tezgâhtan bir silah al, nişan al, ateş et, şarjörü değiştir. Tarayıcıda çalışan 3D atış poligonu: yedi silah, gerçek silah kayıtları.">
+<meta property="og:image" content="https://atis-poligonu.vercel.app/kart-2.jpg">
+<meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Tezgâhta yan yana duran yedi silah. Yazı: Birini seç.">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Atış poligonu">
+<meta name="twitter:description" content="Tezgâhtan bir silah al, nişan al, ateş et, şarjörü değiştir. Tarayıcıda çalışan 3D atış poligonu: yedi silah, gerçek silah kayıtları.">
+<meta name="twitter:image" content="https://atis-poligonu.vercel.app/kart-2.jpg">
+<meta name="twitter:image:alt" content="Tezgâhta yan yana duran yedi silah. Yazı: Birini seç.">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+:root{--ink:#f3f3ee;--dim:#c9cbc6;--red:#d5322a;--shade:rgba(14,18,20,.62);color-scheme:dark}
+*{box-sizing:border-box;margin:0}
+[hidden]{display:none!important}
+html,body{height:100%;overflow:hidden;background:#11161a;color:var(--ink);font:16px/1.45 Bahnschrift,"DIN Alternate","Roboto Condensed","Arial Narrow",system-ui,sans-serif;font-stretch:88%}
+#c{position:fixed;inset:0;width:100%;height:100%;display:block}
+.play #c{cursor:none}
+kbd{display:inline-block;min-width:1.75em;padding:.08em .45em;border-radius:4px;background:#eceae0;color:#1c1f22;font:inherit;font-weight:600;text-align:center;box-shadow:0 2px 0 #9b988c}
+.hud{position:fixed;pointer-events:none;text-shadow:0 1px 3px rgba(0,0,0,.65);opacity:0;transition:opacity .25s}
+.play .hud{opacity:1}
+
+#wpn{left:28px;bottom:24px}
+#wn{font-size:26px;font-weight:700;line-height:1.1}
+#wm{color:var(--dim);font-size:15px}
+#am{display:flex;align-items:flex-end;gap:2px;height:26px;margin:8px 0 2px;max-width:320px}
+#am i{width:5px;height:18px;border-radius:2px 2px 0 0;background:rgba(255,255,255,.20)}
+#am i.l{background:linear-gradient(#c97b46 0 34%,#e0b04e 34%)}
+#am i.c{height:26px;margin-right:6px}
+#am i.b{width:15px;height:15px;border-radius:50%;margin-right:3px}
+#am i.b.l{background:radial-gradient(circle,#8b5a20 0 24%,#e0b04e 28%)}
+#am i.b.s{background:radial-gradient(circle,#222 0 24%,#7d6a40 28%)}
+#an{font-size:19px;font-weight:600;font-variant-numeric:tabular-nums}
+.empty #an{color:#ff6b5f}
+
+#mb{right:28px;bottom:24px;width:210px}
+#mon{display:block;width:210px;height:210px;border-radius:6px;box-shadow:0 4px 18px rgba(0,0,0,.4)}
+#mb div{display:flex;justify-content:space-between;align-items:baseline;margin-top:7px;gap:10px;font-size:15px;line-height:1.3}
+#md{font-size:20px;font-weight:700;white-space:nowrap}
+#ms{text-align:right;color:var(--dim)}#ms b{color:var(--ink);font-size:19px}
+
+#wind{right:28px;top:22px;display:flex;align-items:center;gap:9px;font-size:16px;font-variant-numeric:tabular-nums}
+#wa{width:26px;height:26px}
+#keys{left:28px;top:22px;display:grid;grid-template-columns:auto auto;gap:7px 11px;font-size:15px;justify-items:start;align-items:center}
+#dot{left:50%;top:50%;width:5px;height:5px;margin:-2.5px;border-radius:50%;background:rgba(255,255,255,.85);box-shadow:0 0 0 1px rgba(0,0,0,.4)}
+#pick{left:50%;top:57%;transform:translateX(-50%);font-size:21px;font-weight:600;white-space:nowrap}
+#pick i{font-style:normal;font-weight:400;color:var(--dim);font-size:17px}
+#toast,#rep{left:50%;transform:translateX(-50%);white-space:nowrap;background:var(--shade);border-radius:6px;padding:7px 15px;text-shadow:none;font-size:17px}
+.play #toast,.play #rep{opacity:0}.play #toast.on,.play #rep.on{opacity:1}
+#toast{bottom:92px}#rep{top:88px;font-variant-numeric:tabular-nums}
+#rep.hit{box-shadow:inset 4px 0 0 #6fc36a}#rep.miss{box-shadow:inset 4px 0 0 var(--red)}
+#drill{left:50%;top:20px;transform:translateX(-50%);text-align:center;font-variant-numeric:tabular-nums}
+#drill b{display:block;font-size:42px;line-height:1.05}#drill span{color:var(--dim)}
+#card{left:28px;bottom:142px;background:var(--shade);border-radius:8px;padding:14px 18px;text-shadow:none;width:300px}
+.play #card{opacity:0}.play #card.on{opacity:1}
+#card h2{font-size:22px;line-height:1.15}#card p{color:var(--dim);font-size:15px;margin-bottom:9px}
+#card dl{display:grid;grid-template-columns:1fr auto;gap:2px 12px;font-size:16px}#card dt{color:var(--dim)}#card dd{font-weight:600;font-variant-numeric:tabular-nums}
+#breath{left:50%;bottom:62px;width:170px;margin-left:-85px;height:5px;border-radius:3px;background:rgba(0,0,0,.45);opacity:0}
+#breath i{display:block;height:100%;border-radius:3px;background:#dfe6ea}
+
+#menu{position:fixed;inset:0;overflow:auto;scrollbar-width:thin;scrollbar-color:rgba(255,255,255,.35) transparent;display:flex;align-items:stretch;background:linear-gradient(90deg,rgba(12,16,18,.90) 0,rgba(12,16,18,.78) 440px,rgba(12,16,18,0) 860px)}
+#menu section{width:min(560px,100%);padding:clamp(18px,4vh,56px) clamp(22px,4vw,60px);margin-block:auto}
+h1{font-size:clamp(44px,7.4vh,76px);line-height:.98;font-weight:700;letter-spacing:-.01em}
+#menu p{color:var(--dim);max-width:44ch;margin:12px 0 18px;font-size:18px}
+#go{appearance:none;border:0;border-radius:6px;background:var(--red);color:#fff;font:inherit;font-size:22px;font-weight:700;padding:11px 32px;cursor:pointer}
+#go:hover{background:#ea4238}#go:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid #fff;outline-offset:3px}#go:disabled{background:#4a5054;cursor:progress}
+.ctl{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px 24px;margin-top:22px;font-size:16px}
+.ctl div{display:flex;gap:10px;align-items:center}.ctl kbd{flex:none}
+.set{display:grid;grid-template-columns:auto minmax(0,220px);gap:7px 18px;align-items:center;margin-top:18px;padding-top:15px;border-top:1px solid rgba(255,255,255,.18);font-size:16px}
+.set input[type=range]{width:100%;accent-color:var(--red)}.set input[type=checkbox]{width:20px;height:20px;accent-color:var(--red)}
+select{font:inherit;color:inherit;background:#262d31;border:1px solid #58636a;border-radius:5px;padding:5px 8px}
+#err{position:fixed;left:20px;right:20px;top:20px;background:#7d1c1a;padding:12px 16px;border-radius:6px;z-index:9}
+@media(max-width:620px){.ctl{grid-template-columns:1fr}#mb{width:130px}#mon{width:130px;height:130px}#keys{display:none}}
+#tel{display:none}#menu #kay{font-size:14px;margin:16px 0 0}
+@media not all and (any-pointer:fine){#go,.ctl,.set{display:none}#menu #tel{display:block;color:var(--ink);font-size:21px;font-weight:600;margin-top:22px}}
+@media(prefers-reduced-motion:reduce){.hud{transition:none}}
+</style>
+</head>
+<body>
+<canvas id="c"></canvas>
+<div class="hud" id="keys"><kbd>R</kbd><span>Doldur</span><kbd>Sağ tık</kbd><span>Nişan al</span><kbd>Shift</kbd><span>Nefes tut</span><kbd>V</kbd><span>Atış modu</span><kbd>↑ ↓</kbd><span>Kâğıt hedef mesafesi</span><kbd>T</kbd><span>Hedefleri yenile</span><kbd>G</kbd><span>Plaka yarışı</span><kbd>C</kbd><span>Plak fırlat</span><kbd>N</kbd><span>Ağır çekim</span><kbd>H</kbd><span>Bu listeyi gizle</span></div>
+<div class="hud" id="wind"><svg id="wa" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21V4M6 10l6-6 6 6"/></svg><span id="wt"></span></div>
+<div class="hud" id="dot" hidden></div>
+<div class="hud" id="pick" hidden></div>
+<div class="hud" id="drill" hidden></div>
+<div class="hud" id="rep"></div>
+<div class="hud" id="toast"></div>
+<div class="hud" id="breath"><i></i></div>
+<div class="hud" id="card"></div>
+<div class="hud" id="wpn" hidden><div id="wn"></div><div id="wm"></div><div id="am"></div><div id="an"></div></div>
+<div class="hud" id="mb"><canvas id="mon" width="420" height="420"></canvas><div><span id="md"></span><span id="ms"></span></div></div>
+
+<div id="menu"><section>
+<h1>Atış poligonu</h1>
+<p>Tezgâhta yedi silah var. Birini al, nişan al, mermin bitince şarjörü değiştir. Silah sesleri gerçek kayıttır. Ağırlık, çıkış hızı ve mermi yolu gerçek değerlere dayanır.</p>
+<button id="go" disabled>Hazırlanıyor</button>
+<p id="tel">Bu oyun fare ve klavye ister. Bağlantıyı bilgisayarda aç.</p>
+<div class="ctl">
+<div><kbd>1–7</kbd> Silah al</div><div><kbd>E</kbd> Bakılan silahı al / bırak</div>
+<div><kbd>Sol tık</kbd> Ateş et</div><div><kbd>Sağ tık</kbd> Nişan al</div>
+<div><kbd>R</kbd> Şarjör değiştir</div><div><kbd>V</kbd> Seri / tekli atış</div>
+<div><kbd>Shift</kbd> Nefesini tut</div><div><kbd>Tekerlek</kbd> Dürbün büyütme</div>
+<div><kbd>Z X</kbd> Dürbün mesafe ayarı</div><div><kbd>F</kbd> Silahı incele</div>
+<div><kbd>W A S D</kbd> Yürü</div><div><kbd>T</kbd> Hedefleri yenile</div>
+<div><kbd>G</kbd> Plaka yarışı</div><div><kbd>C</kbd> Plak fırlat</div>
+<div><kbd>↑ ↓</kbd> Kâğıt hedef mesafesi</div><div><kbd>N</kbd> Ağır çekim</div>
+<div><kbd>K</kbd> Kulaklık tak</div><div><kbd>Esc</kbd> Duraklat</div>
+</div>
+<div class="set">
+<label for="sens">Fare hassasiyeti</label><input id="sens" type="range" min=".2" max="3" step=".05">
+<label for="vol">Ses</label><input id="vol" type="range" min="0" max="1" step=".02">
+<label for="q">Görüntü</label><select id="q"><option value="auto">Otomatik</option><option value="high">Yüksek</option><option value="low">Düşük</option></select>
+<label for="tog">Nişan için bir kez tıkla</label><input id="tog" type="checkbox">
+</div>
+<p id="kay">Silah sesleri: The Free Firearm Sound Library (CC0)</p>
+</section></div>
+<div id="err" hidden></div>
+<script src="js/core.js?v=4.4"></script>
+<script src="js/shaders.js?v=4.4"></script>
+<script src="js/gl.js?v=4.4"></script>
+<script src="js/hands.js?v=4.4"></script>
+<script src="js/models.js?v=4.4"></script>
+<script src="js/range.js?v=4.4"></script>
+<script src="js/sentez.js?v=4.4"></script>
+<script>if (matchMedia('(any-pointer:fine)').matches) document.write('<script src="js/kayit.js?v=4.4"><\/script>')</script><script src="js/audio.js?v=4.4"></script>
+<script src="js/weapons.js?v=4.4"></script>
+<script src="js/game.js?v=4.4"></script>
+</body>
+</html>

@@ -1,0 +1,8 @@
+# Yayına girmeyen yerel dosyalar
+DEVIR-NOTU.md
+gelistirme/
+video/
+yayin/
+kart.jpg
+.vercel
+.env*
